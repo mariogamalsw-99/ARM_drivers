@@ -7,6 +7,7 @@
 #include "NVIC_driver/nvic.h"
 #include "SCHED/SCHED.h"
 #include "HSwitch/HSwitch.h"
+#include "HLCD/HLCD.h"
 // #define Cport *((uint32_t *)(0x40020814UL))
 // register uint32_t myvar  asm("r7") ;
 // __attribute__ ((section(".mysection"),used)) volatile uint64_t blabla3 = 77;
@@ -208,32 +209,121 @@ void switchesControl_task()
     if (loc_statTimeOut == NO_ACTION_TIMEOUT)
     {
         glob_mode = normal_mode;
-        for (int i = 0; i < num_of_pwm_leds-1; i++)
+        for (int i = 0; i < num_of_pwm_leds - 1; i++)
         {
             PWM_LEDS[i].blinktime = 0;
             PWM_LEDS[i].state = HLED_ON;
         }
     }
 }
+uint8_t customChar[8][8] =
+    {
+        {0B00000,
+         0B00100,
+         0B00100,
+         0B00100,
+         0B00000,
+         0B00000,
+         0B00000,
+         0B00000},
+        {0B00000,
+         0B00001,
+         0B00010,
+         0B00100,
+         0B00000,
+         0B00000,
+         0B00000,
+         0B00000},
+        {0B00000,
+         0B00000,
+         0B00000,
+         0B00111,
+         0B00000,
+         0B00000,
+         0B00000,
+         0B00000},
+        {0B00000,
+         0B00000,
+         0B00000,
+         0B00100,
+         0B00010,
+         0B00001,
+         0B00000,
+         0B00000},
+        {0B00000,
+         0B00000,
+         0B00000,
+         0B00100,
+         0B00100,
+         0B00100,
+         0B00100,
+         0B00000},
+        {0B00000,
+         0B00000,
+         0B00000,
+         0B00100,
+         0B01000,
+         0B10000,
+         0B00000,
+         0B00000},
+        {0B00000,
+         0B00000,
+         0B00000,
+         0B11100,
+         0B00000,
+         0B00000,
+         0B00000,
+         0B00000},
+        {0B00000,
+         0B10000,
+         0B01000,
+         0B00100,
+         0B00000,
+         0B00000,
+         0B00000,
+         0B00000}
 
+};
+
+uint8_t stickMan[8] = {
+    0b01110,
+    0b01110,
+    0b00100,
+    0b11111,
+    0b00100,
+    0b01010,
+    0b10001,
+    0b00000};
+void rotateChar()
+{
+    static int x = 0;
+    HLCD_SetCustomChar(MAIN_LCD, 0, customChar[x % 8], 8);
+    x++;
+}
 int main()
 {
-    HLED_enuInitLED();
-    HSwitch_enuInitSwitches(1);
+    // HLED_enuInitLED();
+    // HSwitch_enuInitSwitches(1);
+    HLCD_init(7);
+    // HLCD_moveCursor(MAIN_LCD,HLCD_LINE_1,1);
+    HLCD_writeString(MAIN_LCD, "Hello ITI.Mario ");
+    HLCD_SetCustomChar(MAIN_LCD, 0, stickMan, 8);
+    HLCD_moveCursor(MAIN_LCD, HLCD_LINE_2, 0);
+
+    HLCD_writeChar(MAIN_LCD, 0x0);
+    HLCD_writeChar(MAIN_LCD, 0x0);
+
+    // HLCD_writeString(MAIN_LCD,"Mario");
     SCHED_init();
-    SCHED_Runnable_t LedsTask = {
-        .cyclicTimems = 1,
-        .delayms = 20,
-        .func = LED_Dimming_task,
-        .priority = 0};
-    SCHED_registerRunnable(&LedsTask);
-    SCHED_Runnable_t ControlSwitchesTask = {
-        .cyclicTimems = 25,
-        .delayms = 21,
-        .func = switchesControl_task,
-        .priority = 2};
-    SCHED_registerRunnable(&LedsTask);
-    SCHED_registerRunnable(&ControlSwitchesTask);
+    SCHED_Runnable_t swapCahrTask = {
+        .cyclicTimems = 1000,
+        .delayms = 2000,
+        .func = rotateChar,
+        .priority = 55};
+    SCHED_registerRunnable(&swapCahrTask);
+    // SCHED_registerRunnable(&LedsTask);
+    // SCHED_registerRunnable(&ControlSwitchesTask);
+
     SCHED_start();
     // SysTick_setCallBack(LED_Dimming_task);
     // SysTick_NotifyOnmicros(500);

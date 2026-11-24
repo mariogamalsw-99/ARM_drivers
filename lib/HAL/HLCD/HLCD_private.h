@@ -1,0 +1,34 @@
+#ifndef HLCD_PRIVATE_H
+#define HLCD_PRIVATE_H
+#include "HLCD_cfg.h"
+#include <stdint.h>
+#define DATA_QUEUE_SIZE 160
+#define FLAGS_QUEUE_SIZE ((DATA_QUEUE_SIZE)/4)
+
+
+#define CG_RAM_BASE_ADDRESS 0x40
+
+typedef enum{
+    LCD_WRITE_CMD,
+    LCD_READ_BUSY_FLAG,
+    LCD_WRITE_DATA,
+    LCD_READ_DATA
+}LCD_Signal_t;
+
+typedef enum{
+    LCD_CMD_CLEAR_DISPLAY=1,
+    LCD_CMD_RETURN_HOME=0B10,
+    LCD_CMD_ENTYR_MODE=0B100,///OR WITH SELECTED MODE
+    LCD_CMD_DISPLAY_CONTROL=0B1000,///OR WITH SELECTED MODE
+    LCD_CMD_CURSOR_OR_DISPLAY_SHIFT=0B10000,///OR WITH SELECTED MODE
+    LCD_CMD_FUNCTION_SET=0B100000,///OR WITH SELECTED MODE
+    LCD_CMD_SET_CGRAM_ADDRESS=0B1000000,///OR WITH SELECTED MODE
+    LCD_CMD_SET_DDRAM_ADDRESS=0B10000000,///OR WITH SELECTED MODE
+
+}LCD_CMD_t;
+
+static void HLCD_Runnable();
+static HLCD_enuErrCode_t stat_HLCD_voidWriteinBuffer(HLCD_LCDs_t cpy_myLCD,LCD_Signal_t flags,uint8_t data);
+static HLCD_enuErrCode_t stat_HLCD_voidWriteFromBufferToPins(HLCD_LCDs_t cpy_myLCD);
+
+#endif
