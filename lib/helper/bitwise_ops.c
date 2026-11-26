@@ -27,7 +27,7 @@ void SET_BITS64( uint64_t * reg, uint8_t size, uint8_t offset, uint32_t val)
     // clear the window
     *reg &= (~(i << offset));
     // set val
-    *reg |= (val << offset);
+    *reg |= ((uint64_t) val << offset);
 }
 uint32_t GET_BITS(volatile const uint32_t *reg, Enum_MASK_t mask, uint8_t offset)
 {
