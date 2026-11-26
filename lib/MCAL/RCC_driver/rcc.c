@@ -360,6 +360,90 @@ ESysClkSrc RCC_GetSystemClk()
     return ret;
 }
 
+int64_t RCC_GetBusClkFreq(EBusSelctor cpy_enuBus)
+{
+    int64_t busFreq = RCC_GetSysClkFreq;
+    EAHBBusPrescaler prescallerAHB = GET_BITS(&RCC_REGS.RCC_CFGR, MASK_4BIT, HPRE);
+    switch (prescallerAHB)
+    {
+    case BUS_AHB_PRESCALER_2:
+        busFreq /= 2;
+        break;
+    case BUS_AHB_PRESCALER_4:
+        busFreq /= 4;
+        break;
+    case BUS_AHB_PRESCALER_8:
+        busFreq /= 8;
+        break;
+    case BUS_AHB_PRESCALER_16:
+        busFreq /= 16;
+        break;
+    case BUS_AHB_PRESCALER_32:
+        busFreq /= 32;
+        break;
+    case BUS_AHB_PRESCALER_64:
+        busFreq /= 64;
+        break;
+
+    case BUS_AHB_PRESCALER_128:
+        busFreq /= 128;
+        break;
+
+    case BUS_AHB_PRESCALER_256:
+        busFreq /= 256;
+        break;
+
+    case BUS_AHB_PRESCALER_512:
+        busFreq /= 512;
+        break;
+    }
+     EAPBBusPrescaler prescallerAPB1;
+     EAPBBusPrescaler prescallerAPB2 ;
+    switch (cpy_enuBus)
+    {
+    case APB1_BUS:
+
+         prescallerAPB1 = GET_BITS(&RCC_REGS.RCC_CFGR, MASK_3BIT, PPRE1);
+        switch (prescallerAPB1)
+        {
+        case BUS_APB_PRESCALER_2:
+            busFreq /= 2;
+            break;
+        case BUS_APB_PRESCALER_4:
+            busFreq /= 4;
+            break;
+
+        case BUS_APB_PRESCALER_8:
+            busFreq /= 8;
+            break;
+        case BUS_APB_PRESCALER_16:
+            busFreq /= 16;
+            break;
+        }
+        break;
+    case APB2_BUS:
+
+         prescallerAPB2 = GET_BITS(&RCC_REGS.RCC_CFGR, MASK_3BIT, PPRE2);
+        switch (prescallerAPB2)
+        {
+        case BUS_APB_PRESCALER_2:
+            busFreq /= 2;
+            break;
+        case BUS_APB_PRESCALER_4:
+            busFreq /= 4;
+            break;
+
+        case BUS_APB_PRESCALER_8:
+            busFreq /= 8;
+            break;
+        case BUS_APB_PRESCALER_16:
+            busFreq /= 16;
+            break;
+        }
+        break;
+    }
+    return busFreq;
+}
 // private functions
 static int64_t RCC_GetPLLFreq()
 {

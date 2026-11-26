@@ -197,4 +197,5 @@ int64_t RCC_GetSysClkFreq();
 rcc_enumResteCause_t RCC_GetResetCause();
 EClkSrcStatus RCC_GetClckSrcStatus(ESysClkSrc);
 ESysClkSrc RCC_GetSystemClk(); 
+int64_t RCC_GetBusClkFreq(EBusSelctor); 
 #endif /* RCC_H */

@@ -8,6 +8,7 @@
 #include "SCHED/SCHED.h"
 #include "HSwitch/HSwitch.h"
 #include "HLCD/HLCD.h"
+#include "UART_driver/UART.h"
 // #define Cport *((uint32_t *)(0x40020814UL))
 // register uint32_t myvar  asm("r7") ;
 // __attribute__ ((section(".mysection"),used)) volatile uint64_t blabla3 = 77;
@@ -293,33 +294,61 @@ uint8_t stickMan[8] = {
     0b00100,
     0b01010,
     0b10001,
-    0b00000};
+    0b11111};
 void rotateChar()
 {
     static int x = 0;
     HLCD_SetCustomChar(MAIN_LCD, 0, customChar[x % 8], 8);
     x++;
 }
+void echoChar()
+{
+    static uint8_t i = 0;
+    static char mych;
+      i++;
+    if (i % 3 == 0)
+    {
+        UART_enuSendByte(MAIN_UART, 'M');
+    }
+    else
+    {
+        if (UART_enuReceiveByte(MAIN_UART, &mych) == UART_OK)
+        {
+            UART_enuSendByte(MAIN_UART, mych);
+        }
+    }
+}
+SCHED_Runnable_t swapCahrTask = {
+    .cyclicTimems = 100,
+    .delayms = 2000,
+    .func = echoChar,
+    .priority = 1};
+;
 int main()
 {
     // HLED_enuInitLED();
     // HSwitch_enuInitSwitches(1);
-    HLCD_init(7);
-    // HLCD_moveCursor(MAIN_LCD,HLCD_LINE_1,1);
-    HLCD_writeString(MAIN_LCD, "Hello ITI.Mario ");
-    HLCD_SetCustomChar(MAIN_LCD, 0, stickMan, 8);
-    HLCD_moveCursor(MAIN_LCD, HLCD_LINE_2, 0);
+    // HLCD_init(7);
+    // // HLCD_moveCursor(MAIN_LCD,HLCD_LINE_1,1);
+    // HLCD_writeString(MAIN_LCD, "Hello ITI.Mario ");
+    // HLCD_SetCustomChar(MAIN_LCD, 1, stickMan, 8);
+    // HLCD_moveCursor(MAIN_LCD, HLCD_LINE_2, 0);
 
-    HLCD_writeChar(MAIN_LCD, 0x0);
-    HLCD_writeChar(MAIN_LCD, 0x0);
+    // HLCD_writeChar(MAIN_LCD, 0x1);
+    // HLCD_writeChar(MAIN_LCD, 0x0);
 
-    // HLCD_writeString(MAIN_LCD,"Mario");
+    // // HLCD_writeString(MAIN_LCD,"Mario");
     SCHED_init();
-    SCHED_Runnable_t swapCahrTask = {
-        .cyclicTimems = 1000,
-        .delayms = 2000,
-        .func = rotateChar,
-        .priority = 55};
+
+    RCC_CntrlPeripheralClck(PERIPHERAL_AHB1_GPIOA, PERIPHERAL_ENABLED);
+    GPIO_enuPinCfgMode(GPIO_PORT_A,GPIO_PIN9,GPIO_ALTERNATE_FUNCTION);
+    GPIO_enuPinCfgMode(GPIO_PORT_A,GPIO_PIN10,GPIO_DIGITAL_INPUT);
+    GPIO_enuPinCfgAlternativeFunc(GPIO_PORT_A, GPIO_PIN9, GPIO_AF7);
+    GPIO_enuPinCfgAlternativeFunc(GPIO_PORT_A, GPIO_PIN10, GPIO_AF7);
+    RCC_CntrlPeripheralClck(PERIPHERAL_APB2_USART1, PERIPHERAL_ENABLED);
+    UART_enuInit();
+    UART_enuSendByte(MAIN_UART, 'M');
+
     SCHED_registerRunnable(&swapCahrTask);
     // SCHED_registerRunnable(&LedsTask);
     // SCHED_registerRunnable(&ControlSwitchesTask);
