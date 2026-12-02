@@ -3,6 +3,7 @@
 #include "UART_cfg.h"
 #include <stdint.h>
 
+
 typedef struct 
 {
     uint8_t* buff;
@@ -92,15 +93,21 @@ typedef struct
 typedef enum
 {
     UART_ERR,
-    UART_OK
+    UART_OK,
+    UART_WriteBuffer_finished,
+    UART_ReadBuffer_finished,
 } UART_enuErrCode_t;
 
+
+
+
+typedef void(*UART_callBack_t)(UART_enuErrCode_t);
 
 UART_enuErrCode_t UART_enuInit();
 UART_enuErrCode_t UART_enuSendBuffer(UART_UARTs_t uartnum, UART_Buff_t *buff);
 UART_enuErrCode_t UART_enuSendByte(UART_UARTs_t uartnum, uint8_t byte);
 UART_enuErrCode_t UART_enuReciveBuffer(UART_UARTs_t uartnum, UART_Buff_t *buff);
 UART_enuErrCode_t UART_enuReceiveByte(UART_UARTs_t uartnum, uint8_t *byte);
-UART_enuErrCode_t UART_enuSetCallbackFunction();
+UART_enuErrCode_t UART_enuSetCallbackFunction(UART_UARTs_t uartnum,UART_callBack_t cbf);
 
 #endif

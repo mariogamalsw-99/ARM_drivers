@@ -18,7 +18,7 @@ typedef struct
 
 
 
-
+#define  TC 6
 
 #define USART1_BASE_ADDRESS ((volatile UART_REGS_t*)(0x40011000))
 #define USART6_BASE_ADDRESS ((volatile UART_REGS_t*)(0x40011400))
@@ -55,6 +55,9 @@ typedef struct
 #define TXE 7
 
 static void UART_HANDLER();
+ void USART6_IRQHandler();
+ void USART1_IRQHandler();
+ void USART2_IRQHandler();
 
 static uint8_t UART_isTransmitEmpty(UART_UARTs_t uartnum);
 static uint8_t UART_isReciveNotEmpty(UART_UARTs_t uartnum);
