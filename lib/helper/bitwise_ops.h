@@ -44,9 +44,8 @@ typedef enum
 #define TOOGLE_BIT(reg, n) reg ^= (1 << n)
 #define GET_BIT(reg, n) ((reg >> n) & 1)
 
-
-void SET_BITS( uint32_t * reg, uint8_t size, uint8_t offset, uint32_t val);
-void SET_BITS64( uint64_t * reg, uint8_t size, uint8_t offset, uint32_t val);
+void SET_BITS(volatile uint32_t *reg, uint8_t size, uint8_t offset, uint32_t val);
+void SET_BITS64(volatile uint64_t *reg, uint8_t size, uint8_t offset, uint32_t val);
 uint32_t GET_BITS(volatile const uint32_t *reg, Enum_MASK_t mask, uint8_t offset);
 
 #define SET_REG(REG) (REG = 0xffff)

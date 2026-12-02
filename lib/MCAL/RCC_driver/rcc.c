@@ -362,7 +362,7 @@ ESysClkSrc RCC_GetSystemClk()
 
 int64_t RCC_GetBusClkFreq(EBusSelctor cpy_enuBus)
 {
-    int64_t busFreq = RCC_GetSysClkFreq;
+    int64_t busFreq = RCC_GetSysClkFreq();
     EAHBBusPrescaler prescallerAHB = GET_BITS(&RCC_REGS.RCC_CFGR, MASK_4BIT, HPRE);
     switch (prescallerAHB)
     {
